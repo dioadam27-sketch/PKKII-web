@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Star, CheckCircle, GraduationCap, ChevronDown, Search, ShieldCheck } from 'lucide-react';
 import { MonevFormData } from '../types';
 import { useData } from '../context/DataContext';
+import { translations } from '../utils/translations';
 
 const FACULTIES = [
   "Kedokteran",
@@ -24,7 +25,8 @@ const FACULTIES = [
 ];
 
 const MonevKuisioner: React.FC = () => {
-  const { monevQuestions, addMonevSubmission, checkNip } = useData();
+  const { monevQuestions, addMonevSubmission, checkNip, language } = useData();
+  const t = translations[language].monev;
   
   const [formData, setFormData] = useState<Partial<MonevFormData>>({
     name: '',
@@ -32,18 +34,16 @@ const MonevKuisioner: React.FC = () => {
     faculty: '',
   });
 
-  const [answers, setAnswers] = useState<Record<string, string>>({}); // Stores answers by question ID
+  const [answers, setAnswers] = useState<Record<string, string>>({}); 
 
   const [submitted, setSubmitted] = useState(false);
   const [isNipVerified, setIsNipVerified] = useState(false);
   const [nipError, setNipError] = useState('');
   
-  // Searchable Dropdown State
   const [isFacultyOpen, setIsFacultyOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Close dropdown when clicking outside
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsFacultyOpen(false);
@@ -57,11 +57,10 @@ const MonevKuisioner: React.FC = () => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     
-    // Reset Verification if NIP changes
     if (name === 'nip') {
         setIsNipVerified(false);
         setNipError('');
-        setFormData(prev => ({ ...prev, name: '' })); // Clear name
+        setFormData(prev => ({ ...prev, name: '' })); 
     }
   };
 
@@ -74,7 +73,7 @@ const MonevKuisioner: React.FC = () => {
   
   const handleVerifyNip = () => {
     if(!formData.nip) {
-        setNipError('Silakan masukkan NIP terlebih dahulu.');
+        setNipError(t.errorNipEmpty);
         return;
     }
     
@@ -86,7 +85,7 @@ const MonevKuisioner: React.FC = () => {
     } else {
         setIsNipVerified(false);
         setFormData(prev => ({ ...prev, name: '' }));
-        setNipError('NIP tidak ditemukan dalam daftar akses. Hubungi Admin.');
+        setNipError(t.errorNipNotFound);
     }
   };
 
@@ -98,28 +97,25 @@ const MonevKuisioner: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isNipVerified) {
-        setNipError('Wajib verifikasi NIP sebelum mengirim.');
-        // Optional: Scroll to top to show error
+        setNipError(t.msgVerifyRequired);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
     }
 
     if(formData.name && formData.nip && formData.faculty) {
       
-      // Convert answers map to array for storage
       const formattedAnswers = monevQuestions.map(q => ({
           questionId: q.id,
           questionText: q.text,
           answer: answers[q.id] || ''
       }));
 
-      // Save to Context
       addMonevSubmission({
         name: formData.name,
         nip: formData.nip,
         faculty: formData.faculty,
-        category: 'Umum', // Default value since UI is removed
-        rating: 5,        // Default value since UI is removed
+        category: 'Umum', 
+        rating: 5,        
         feedback: '',
         answers: formattedAnswers,
         date: new Date().toISOString()
@@ -130,7 +126,6 @@ const MonevKuisioner: React.FC = () => {
     }
   };
 
-  // Filter faculties based on input
   const filteredFaculties = FACULTIES.filter(fac => 
     fac.toLowerCase().includes((formData.faculty || '').toLowerCase())
   );
@@ -142,9 +137,9 @@ const MonevKuisioner: React.FC = () => {
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">Terima Kasih!</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.successTitle}</h2>
           <p className="text-slate-600 mb-6">
-            Laporan Monev Anda telah berhasil disubmit. Masukan Anda sangat berharga bagi kemajuan universitas.
+            {t.successMsg}
           </p>
           <button 
             onClick={() => {
@@ -155,7 +150,7 @@ const MonevKuisioner: React.FC = () => {
             }}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-lg shadow-blue-600/20"
           >
-            Isi Kuisioner Baru
+            {t.btnNew}
           </button>
         </div>
       </div>
@@ -169,8 +164,8 @@ const MonevKuisioner: React.FC = () => {
           <div className="inline-block p-3 rounded-full bg-blue-50 mb-4">
              <ShieldCheck size={32} className="text-blue-600" />
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Monev Kuisioner</h1>
-          <p className="mt-2 text-lg text-slate-600 font-medium">Monev PDB (Pembelajaran Dasar Bersama)</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{t.title}</h1>
+          <p className="mt-2 text-lg text-slate-600 font-medium">{t.subtitle}</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
@@ -181,14 +176,14 @@ const MonevKuisioner: React.FC = () => {
             <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-6">
               <div className="flex items-center gap-2 mb-2">
                  <div className="h-6 w-1 bg-blue-500 rounded-full"></div>
-                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Identitas Pegawai</h3>
+                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide">{t.identitySection}</h3>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* NIP - Verification Step */}
                 <div className="md:col-span-2">
                   <label htmlFor="nip" className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
-                     NIP
+                     {t.labelNip}
                   </label>
                   <div className="flex gap-2">
                       <input
@@ -199,24 +194,24 @@ const MonevKuisioner: React.FC = () => {
                         value={formData.nip}
                         onChange={handleInputChange}
                         className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 outline-none transition-all font-mono text-sm ${isNipVerified ? 'border-green-400 bg-green-50/50 text-green-800' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-100 bg-white text-gray-900'}`}
-                        placeholder="Masukkan NIP..."
+                        placeholder={t.placeholderNip}
                       />
                       <button 
                         type="button" 
                         onClick={handleVerifyNip}
                         className={`px-6 py-2 rounded-lg font-bold text-sm transition-all shadow-md active:scale-95 whitespace-nowrap ${isNipVerified ? 'bg-green-500 text-white shadow-green-500/20 cursor-default' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-600/20'}`}
                       >
-                         {isNipVerified ? 'Terverifikasi' : 'Cek'}
+                         {isNipVerified ? t.btnVerified : t.btnCheck}
                       </button>
                   </div>
                   {nipError && <p className="text-red-500 text-xs mt-2 font-medium flex items-center gap-1"><ShieldCheck size={12}/> {nipError}</p>}
-                  {isNipVerified && <p className="text-green-600 text-xs mt-2 font-bold flex items-center gap-1"><CheckCircle size={12}/> Identitas ditemukan.</p>}
+                  {isNipVerified && <p className="text-green-600 text-xs mt-2 font-bold flex items-center gap-1"><CheckCircle size={12}/> {t.successNip}</p>}
                 </div>
 
                 {/* Nama Lengkap - Read Only if Verified */}
                 <div className="md:col-span-2">
                   <label htmlFor="name" className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
-                     Nama Lengkap
+                     {t.labelName}
                   </label>
                   <input
                     type="text"
@@ -227,14 +222,14 @@ const MonevKuisioner: React.FC = () => {
                     value={formData.name}
                     onChange={handleInputChange}
                     className={`w-full px-4 py-3 border-2 rounded-lg outline-none transition-all ${isNipVerified ? 'bg-slate-200/50 text-slate-500 border-transparent font-medium' : 'bg-white border-slate-300 focus:border-blue-600 focus:ring-blue-100 text-gray-900'}`}
-                    placeholder="Nama Pegawai"
+                    placeholder={t.placeholderName}
                   />
                 </div>
                 
                 {/* Fakultas - Searchable Dropdown */}
                 <div ref={dropdownRef} className="relative md:col-span-2">
                   <label htmlFor="faculty" className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider flex items-center gap-2">
-                     <GraduationCap size={14} /> Fakultas / Unit
+                     <GraduationCap size={14} /> {t.labelFaculty}
                   </label>
                   <div className="relative group">
                     <input
@@ -249,7 +244,7 @@ const MonevKuisioner: React.FC = () => {
                       }}
                       onFocus={() => setIsFacultyOpen(true)}
                       className="w-full px-4 py-3 bg-white text-gray-900 border-2 border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-100 outline-none transition-all pr-10 placeholder-slate-400 font-medium"
-                      placeholder="Cari atau pilih fakultas..."
+                      placeholder={t.placeholderFaculty}
                       autoComplete="off"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
@@ -276,7 +271,7 @@ const MonevKuisioner: React.FC = () => {
                         ))
                       ) : (
                          <div className="px-4 py-3 text-slate-400 text-sm italic">
-                           Fakultas tidak ditemukan.
+                           {t.notFoundFaculty}
                          </div>
                       )}
                     </div>
@@ -292,7 +287,7 @@ const MonevKuisioner: React.FC = () => {
               {monevQuestions.length > 0 ? (
                 <div className="space-y-8 border-t border-slate-100 pt-8">
                   <h4 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    Daftar Pertanyaan
+                    {t.questionList}
                   </h4>
                   {monevQuestions.map((q) => (
                     <div key={q.id} className="group">
@@ -303,7 +298,7 @@ const MonevKuisioner: React.FC = () => {
                         <textarea 
                           rows={3}
                           className="w-full px-5 py-4 bg-white text-gray-900 border-2 border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-100 outline-none transition-all resize-none placeholder-slate-400"
-                          placeholder="Jawaban Anda..."
+                          placeholder={t.placeholderAnswer}
                           value={answers[q.id] || ''}
                           onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                         />
@@ -312,7 +307,7 @@ const MonevKuisioner: React.FC = () => {
                       {q.type === 'likert' && (
                           <div className="bg-amber-50/50 p-6 rounded-xl border border-amber-100/50">
                               <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-                                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Sangat Tidak Setuju</span>
+                                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.likertDisagree}</span>
                                   <div className="flex gap-6 md:gap-8">
                                     {[1, 2, 3, 4, 5].map((val) => (
                                         <label key={val} className="flex flex-col items-center cursor-pointer group/item relative">
@@ -329,7 +324,7 @@ const MonevKuisioner: React.FC = () => {
                                         </label>
                                     ))}
                                   </div>
-                                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Sangat Setuju</span>
+                                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.likertAgree}</span>
                               </div>
                           </div>
                       )}
@@ -381,7 +376,7 @@ const MonevKuisioner: React.FC = () => {
                 </div>
               ) : (
                 <div className="py-10 text-center border-t border-slate-100">
-                    <p className="text-slate-500 italic">Belum ada pertanyaan yang dikonfigurasi oleh admin.</p>
+                    <p className="text-slate-500 italic">{t.noQuestions}</p>
                 </div>
               )}
 
@@ -395,7 +390,7 @@ const MonevKuisioner: React.FC = () => {
                 className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed text-white font-bold py-4 px-6 rounded-xl shadow-xl shadow-blue-600/20 hover:shadow-2xl hover:shadow-blue-600/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
                 <Send className="w-5 h-5" />
-                {isNipVerified ? 'Kirim Laporan Monev' : 'Verifikasi NIP Terlebih Dahulu'}
+                {isNipVerified ? t.btnSubmit : t.btnVerifyFirst}
               </button>
             </div>
           </form>

@@ -12,6 +12,8 @@ import {
   Search, 
   ArrowRight
 } from 'lucide-react';
+import LanguageSwitcher from './LanguageSwitcher';
+import { translations } from '../utils/translations';
 
 // Map string names to Lucide components
 const IconMap: Record<string, React.ElementType> = {
@@ -30,12 +32,13 @@ interface AppCardProps {
   iconBgColor: string;
   status: 'ACTIVE' | 'BETA' | 'MAINTENANCE';
   link: string;
-  logoUrl?: string; // New Prop
+  logoUrl?: string; 
   onClick?: () => void;
+  accessText: string;
 }
 
-const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgColor, status, link, logoUrl, onClick }) => {
-  const Icon = IconMap[iconName] || LayoutDashboard; // Fallback icon
+const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgColor, status, link, logoUrl, onClick, accessText }) => {
+  const Icon = IconMap[iconName] || LayoutDashboard; 
 
   const statusColors = {
     ACTIVE: 'bg-green-100 text-green-700',
@@ -44,7 +47,6 @@ const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgC
   };
 
   const handleAccess = () => {
-      // Check if link is absolute (http) or relative
       if(link && link !== '#') {
           window.open(link, '_blank');
       } else {
@@ -62,7 +64,6 @@ const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgC
       </div>
       
       <div className="flex justify-between items-start mb-4">
-        {/* Render Logo Image OR Icon Box */}
         {logoUrl ? (
             <div className="w-16 h-16 rounded-lg bg-white border border-slate-100 shadow-sm overflow-hidden flex items-center justify-center p-1 group-hover:scale-110 transition-transform duration-300">
                 <img src={logoUrl} alt={title} className="w-full h-full object-contain" />
@@ -88,7 +89,7 @@ const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgC
           {status}
         </span>
         <button className="flex items-center gap-1 text-sm font-semibold text-blue-600 group-hover:gap-2 transition-all">
-          Access <ArrowRight size={16} />
+          {accessText} <ArrowRight size={16} />
         </button>
       </div>
     </div>
@@ -97,7 +98,9 @@ const AppCard: React.FC<AppCardProps> = ({ title, description, iconName, iconBgC
 
 const WebApps: React.FC = () => {
   const navigate = useNavigate();
-  const { apps } = useData();
+  const { apps, language } = useData();
+  const t = translations[language].apps;
+  const tNav = translations[language].navbar;
 
   const handleAppClick = (appName: string) => {
     console.log(`Navigating to ${appName}`);
@@ -107,7 +110,6 @@ const WebApps: React.FC = () => {
     <div className="flex min-h-screen bg-slate-50 font-sans">
       {/* Sidebar */}
       <aside className="w-64 bg-[#0a1e3f] text-white flex-shrink-0 flex flex-col fixed h-full z-20 shadow-2xl">
-        {/* Sidebar Header */}
         <div className="h-16 flex items-center gap-3 px-6 border-b border-white/10 bg-[#081832]">
           <img 
             src="https://pkkii.pendidikan.unair.ac.id/website/logo.jpeg" 
@@ -115,26 +117,25 @@ const WebApps: React.FC = () => {
             className="h-10 w-auto object-contain rounded-md bg-white" 
           />
           <div>
-            <h1 className="font-bold text-sm leading-none tracking-tight text-white uppercase">Apps PDB</h1>
-            <span className="text-[10px] text-amber-400 font-medium tracking-wide">SUBDIT PKKII</span>
+            <h1 className="font-bold text-sm leading-none tracking-tight text-white uppercase">{tNav.apps}</h1>
+            <span className="text-[10px] text-amber-400 font-medium tracking-wide">{tNav.subdit}</span>
           </div>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 py-6 px-3 space-y-8 overflow-y-auto custom-scrollbar">
           <div>
             <div className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Menu Utama
+              {t.sidebarTitle}
             </div>
             <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-600 text-white font-medium text-sm shadow-lg shadow-blue-900/50 hover:bg-blue-500 transition-colors">
               <LayoutDashboard size={18} />
-              Portal Dashboard
+              {t.portalDashboard}
             </a>
           </div>
 
           <div>
             <div className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Aplikasi Internal
+              {t.sidebarInternal}
             </div>
             <div className="space-y-1">
               {apps.map((item) => {
@@ -156,21 +157,19 @@ const WebApps: React.FC = () => {
           </div>
         </nav>
 
-        {/* Sidebar Footer */}
         <div className="p-4 border-t border-white/10 bg-[#081832]">
           <button 
             onClick={() => navigate('/')}
             className="flex items-center gap-3 w-full px-3 py-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-sm"
           >
             <LogOut size={18} />
-            Keluar ke Landing Page
+            {t.exit}
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
       <main className="flex-1 ml-64 flex flex-col min-h-screen">
-        {/* Top Header */}
         <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-10 px-8 flex items-center justify-between shadow-sm">
           <div className="relative w-full max-w-xl">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -179,42 +178,39 @@ const WebApps: React.FC = () => {
             <input
               type="text"
               className="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-colors shadow-sm"
-              placeholder="Cari layanan (misal: 'Dosen Baru', 'Jurnal')..."
+              placeholder={t.searchPlaceholder}
             />
           </div>
           <div className="flex items-center gap-4">
+             <LanguageSwitcher />
+             
              <div className="h-9 w-9 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs shadow-sm cursor-pointer hover:bg-blue-200 transition-colors">
                 AD
              </div>
           </div>
         </header>
 
-        {/* Page Content */}
         <div className="p-8">
-          {/* Hero Banner */}
           <div className="bg-[#0a1e3f] rounded-2xl p-8 mb-10 shadow-2xl relative overflow-hidden group animate-fade-in-up">
-            {/* Background Decorations */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -mr-16 -mt-16 group-hover:opacity-30 transition-opacity duration-1000"></div>
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -ml-16 -mb-16 group-hover:opacity-30 transition-opacity duration-1000"></div>
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
             
             <div className="relative z-10">
-              <h2 className="text-3xl font-bold text-white mb-3 tracking-tight">Welcome to Apps PDB</h2>
+              <h2 className="text-3xl font-bold text-white mb-3 tracking-tight">{t.welcomeTitle}</h2>
               <p className="text-blue-100 max-w-2xl text-lg mb-8 leading-relaxed font-light">
-                Portal layanan terintegrasi untuk Pembelajaran Dasar Bersama (PDB) Universitas Airlangga. 
-                Akses seluruh aplikasi akademik dan administrasi dalam satu pintu.
+                {t.welcomeDesc}
               </p>
               <button className="bg-amber-400 hover:bg-amber-500 text-[#0a1e3f] font-bold py-3 px-6 rounded-lg transition-all inline-flex items-center gap-2 shadow-[0_0_15px_rgba(251,191,36,0.3)] hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] hover:-translate-y-0.5">
-                Go to SIMPDB Admin <ArrowRight size={20} />
+                {t.btnAdmin} <ArrowRight size={20} />
               </button>
             </div>
           </div>
 
-          {/* Applications Grid */}
           <div>
             <div className="flex items-center gap-3 mb-6 animate-fade-in-up delay-100">
               <div className="w-1.5 h-8 bg-amber-400 rounded-full"></div>
-              <h3 className="text-xl font-bold text-slate-800">Your Applications</h3>
+              <h3 className="text-xl font-bold text-slate-800">{t.yourApps}</h3>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -227,6 +223,7 @@ const WebApps: React.FC = () => {
                   <AppCard 
                     {...app} 
                     onClick={() => handleAppClick(app.title)}
+                    accessText={t.access}
                   />
                 </div>
               ))}

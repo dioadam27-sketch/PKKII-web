@@ -24,6 +24,7 @@ export interface AllowedNip {
   id: string;
   nip: string;
   name: string;
+  is_active: boolean; // New: Status aktif/non-aktif
 }
 
 export interface MonevFormData {
@@ -45,6 +46,18 @@ export interface DashboardStat {
   positive: boolean;
 }
 
+// Chart Types
+export type ChartType = 'bar' | 'pie' | 'line';
+export type ChartDataSource = 'rating' | 'faculty' | 'category' | 'question';
+
+export interface DashboardChart {
+  id: string;
+  title: string;
+  chartType: ChartType;
+  dataSource: ChartDataSource;
+  questionId?: string; // If dataSource is 'question'
+}
+
 // Landing Page Types
 export interface LandingSlide {
   id: number;
@@ -56,14 +69,23 @@ export interface LandingSection {
   id: number;
   variant: 'default' | 'accent' | 'split';
   isVisible: boolean;
+  
+  // Indonesian (Default)
   subtitle?: string;
   title: string;
   content: string;
+  linkText?: string;
+  
+  // English (Optional)
+  title_en?: string;
+  subtitle_en?: string;
+  content_en?: string;
+  linkText_en?: string;
+
   videoUrl?: string;
   videoUrl2?: string;
   videoUrl3?: string; // Added 3rd video URL
   linkUrl?: string;
-  linkText?: string;
 }
 
 export interface LandingGalleryItem {

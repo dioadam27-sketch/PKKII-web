@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X, LayoutGrid, Lock } from 'lucide-react';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useData } from '../context/DataContext';
+import { translations } from '../utils/translations';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const { language } = useData();
+  const t = translations[language].navbar;
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -41,23 +46,28 @@ const Navbar: React.FC = () => {
                 className="h-10 w-auto object-contain"
               />
               <div className="hidden md:flex flex-col">
-                <span className="font-bold text-sm text-[#0a1e3f] leading-none uppercase">Direktorat Pendidikan</span>
-                <span className="text-[9px] text-amber-500 font-bold tracking-wider mt-0.5">SUBDIT PKKII</span>
+                <span className="font-bold text-sm text-[#0a1e3f] leading-none uppercase">{t.directorate}</span>
+                <span className="text-[9px] text-amber-500 font-bold tracking-wider mt-0.5">{t.subdit}</span>
               </div>
             </div>
             <div className="hidden md:ml-8 md:flex md:space-x-2">
               <NavLink to="/apps" className={navClass}>
-                <LayoutGrid className="w-4 h-4" /> Beranda
+                <LayoutGrid className="w-4 h-4" /> {t.home}
               </NavLink>
             </div>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+             {/* Language Switcher */}
+             <div className="hidden md:block">
+               <LanguageSwitcher />
+             </div>
+
              {/* Admin Link Icon */}
              <button 
                 onClick={handleAdminClick}
                 className="p-2 text-slate-400 hover:text-[#0a1e3f] hover:bg-slate-100 rounded-full transition-all duration-300" 
-                title="Admin Access"
+                title={t.admin}
               >
                  <Lock size={20} />
               </button>
@@ -79,8 +89,11 @@ const Navbar: React.FC = () => {
       {isOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <div className="px-3 py-2 flex justify-start">
+               <LanguageSwitcher />
+            </div>
             <NavLink to="/apps" className={mobileNavClass} onClick={() => setIsOpen(false)}>
-              Beranda
+              {t.home}
             </NavLink>
             <button 
                 onClick={() => {
@@ -89,7 +102,7 @@ const Navbar: React.FC = () => {
                 }}
                 className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:bg-slate-100 hover:text-blue-600"
             >
-              Admin Panel
+              {t.admin}
             </button>
           </div>
         </div>

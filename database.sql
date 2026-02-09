@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS allowed_nips (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nip VARCHAR(50) NOT NULL UNIQUE,
     name VARCHAR(255) NOT NULL,
+    is_active TINYINT(1) DEFAULT 1, -- Kolom Baru: 1 = Aktif, 0 = Non-Aktif
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -67,6 +68,13 @@ CREATE TABLE IF NOT EXISTS landing_sections (
     title VARCHAR(255) NOT NULL,
     subtitle VARCHAR(255),
     content TEXT,
+    
+    -- Kolom Bahasa Inggris (Baru)
+    title_en VARCHAR(255),
+    subtitle_en VARCHAR(255),
+    content_en TEXT,
+    link_text_en VARCHAR(100),
+
     variant ENUM('default', 'accent', 'split') DEFAULT 'default',
     video_url TEXT, -- Diubah ke TEXT
     video_url2 TEXT, -- Diubah ke TEXT
@@ -94,6 +102,17 @@ CREATE TABLE IF NOT EXISTS gallery_items (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 10. Tabel Dashboard Charts (BARU: Visualisasi Kustom)
+CREATE TABLE IF NOT EXISTS dashboard_charts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    chart_type ENUM('bar', 'pie', 'line') NOT NULL,
+    data_source VARCHAR(50) NOT NULL, -- 'rating', 'faculty', 'category', atau 'question'
+    question_id INT DEFAULT NULL, -- Jika data_source adalah 'question'
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (question_id) REFERENCES monev_questions(id) ON DELETE SET NULL
+);
+
 -- SEED DATA (Data Awal) --
 
 -- Apps Default (Menggunakan Alias untuk menghindari error Duplicate column name)
@@ -113,57 +132,4 @@ INSERT INTO apps (title, description, icon_name, icon_bg_color, status)
 SELECT * FROM (SELECT 'PKKII Repository' AS t, 'Arsip Digital dokumen.' AS d, 'Archive' AS i, 'bg-purple-600' AS c, 'ACTIVE' AS s) AS tmp
 WHERE NOT EXISTS (
     SELECT title FROM apps WHERE title = 'PKKII Repository'
-) LIMIT 1;
-
-INSERT INTO apps (title, description, icon_name, icon_bg_color, status)
-SELECT * FROM (SELECT 'SIMPDB Admin' AS t, 'Sistem Penjadwalan Dosen.' AS d, 'Calendar' AS i, 'bg-blue-600' AS c, 'ACTIVE' AS s) AS tmp
-WHERE NOT EXISTS (
-    SELECT title FROM apps WHERE title = 'SIMPDB Admin'
-) LIMIT 1;
-
--- NIP Default
--- Menggunakan INSERT IGNORE agar jika NIP sudah ada, perintah ini diabaikan (tidak error)
-INSERT IGNORE INTO allowed_nips (nip, name) VALUES 
-('19850101', 'Dr. Budi Santoso'),
-('19900202', 'Prof. Siti Aminah');
-
--- Landing Sections Default
--- Menambahkan Alias pada kolom SELECT NULL agar tidak error 'Duplicate column name NULL'
-INSERT INTO landing_sections (title, subtitle, content, variant, video_url, video_url2)
-SELECT * FROM (SELECT 
-    'Pembelajaran Dasar Bersama' AS t, 
-    'PROGRAM UNGGULAN' AS s, 
-    'SubDit PKKII menjalankan PDB (Pembelajaran Dasar Bersama) sebagai langkah dalam memperkuat pendidikan kebangsaan dan karakter mahasiswa.' AS c, 
-    'default' AS v, 
-    'https://www.youtube.com/embed/D0UnqGm_miA' AS v1, 
-    'https://www.youtube.com/embed/EngW7tLk6R8' AS v2
-) AS tmp
-WHERE NOT EXISTS (
-    SELECT title FROM landing_sections WHERE title = 'Pembelajaran Dasar Bersama'
-) LIMIT 1;
-
-INSERT INTO landing_sections (title, subtitle, content, variant, video_url, video_url2)
-SELECT * FROM (SELECT 
-    'Perkuat Kolaborasi dan Pendidikan Kebangsaan' AS t, 
-    NULL AS s, 
-    'PKKII turut menjalankan kegiatan kuliah kebangsaan yang terselenggara secara periodik dengan menghadirkan tokoh-tokoh nasional.' AS c, 
-    'accent' AS v, 
-    'https://www.youtube.com/embed/TFf2g7BqMoY' AS v1, 
-    NULL AS v2
-) AS tmp
-WHERE NOT EXISTS (
-    SELECT title FROM landing_sections WHERE title = 'Perkuat Kolaborasi dan Pendidikan Kebangsaan'
-) LIMIT 1;
-
-INSERT INTO landing_sections (title, subtitle, content, variant, video_url, video_url2)
-SELECT * FROM (SELECT 
-    'Airlangga Inklusive Learning (AIL)' AS t, 
-    NULL AS s, 
-    'Unit Pelayanan Pendidikan Inklusif Universitas Airlangga, atau dikenal sebagai Airlangga Inklusive Learning (AIL), adalah Unit Pelayanan Disabilitas (ULD).' AS c, 
-    'split' AS v, 
-    NULL AS v1, 
-    NULL AS v2
-) AS tmp
-WHERE NOT EXISTS (
-    SELECT title FROM landing_sections WHERE title = 'Airlangga Inklusive Learning (AIL)'
 ) LIMIT 1;
